@@ -1,0 +1,9 @@
+# PlatformIO / VS Code Geçici Dosyaları
+.pio/
+.vscode/
+.DS_Store
+.idea/
+*.map
+*.elf
+*.bin
+*.hex
