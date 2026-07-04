@@ -61,6 +61,10 @@ public:
         }
     }
 
+    TFT_eSPI* getTFT() {
+        return &tft;
+    }
+
 private:
     void drawIcons() {
         // Üst 4 İkon (0, 1, 2, 3)
