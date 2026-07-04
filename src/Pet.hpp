@@ -1,44 +1,111 @@
 #pragma once
 #include <Arduino.h>
 
-// Hayvanın duygu durumları
-enum EmotionState {
-    HAPPY,
-    SAD,
-    SICK,
-    SLEEPING
+// Yaşam Evreleri
+enum LifeStage {
+    EGG,
+    BABY,      // 3 kg sabit
+    TODDLER,   // 6+ kg
+    TEEN,      // 10-15+ kg
+    ADULT,     // 30+ kg (Lagotto standartlarına uyarlanacak)
+    GONE
 };
 
 class Pet {
 public:
-    int hunger;
-    int happiness;
-    EmotionState emotion;
+    // Temel İstatistikler
+    LifeStage stage;
+    int hunger;          // 0 - 4 Kalp
+    int happiness;       // 0 - 4 Kalp
+    int weight;          // Kilo
+    int discipline;      // %0 - %100
+    
+    // Gizli İstatistikler ve Durumlar
+    int care_mistakes;
+    int poop_count;
+    bool is_sick;
+    bool is_sleeping;
 
+    // Kurucu Metot (Oyun Başlangıcı / Yumurta Hali)
     Pet() {
-        hunger = 100;
-        happiness = 100;
-        emotion = HAPPY;
+        stage = EGG;
+        hunger = 4;
+        happiness = 4;
+        weight = 0; 
+        discipline = 0;
+        care_mistakes = 0;
+        poop_count = 0;
+        is_sick = false;
+        is_sleeping = false;
     }
 
-    // Parametrelerdeki değişime göre köpeğin ruh halini günceller
-    void evaluateEmotion() {
-        if (hunger <= 0 || happiness <= 0) {
-            emotion = SICK;
-        } else if (hunger < 40 || happiness < 40) {
-            emotion = SAD;
-        } else {
-            emotion = HAPPY;
+    // Yemek Yedirme (Meal)
+    void feedMeal() {
+        if (stage == EGG || stage == GONE || is_sleeping || is_sick) return;
+        
+        if (hunger < 4) hunger++;
+        
+        // Bebek evresinde kilo alınmaz, diğerlerinde 1kg artar
+        if (stage != BABY) {
+            weight += 1;
         }
     }
 
-    // Çevrimdışı geçen zamana göre ihtiyaçları azaltan metot
-    void applyTimePenalty(uint32_t secondsPassed) {
-        // Örnek: Her 1 saatte (3600 saniye) açlık 5 puan düşsün
-        int penalty = (secondsPassed / 3600) * 5; 
-        hunger -= penalty;
-        if (hunger < 0) hunger = 0;
+    // Atıştırmalık Verme (Snack)
+    void feedSnack() {
+        if (stage == EGG || stage == GONE || is_sleeping || is_sick) return;
         
-        evaluateEmotion();
+        if (happiness < 4) happiness++;
+        
+        if (stage != BABY) {
+            weight += 2;
+        }
+        // Not: Çok hızlı snack yeme durumunda is_sick = true yapma mantığını 
+        // ana döngüye veya TimeManager'a ekleyeceğiz.
+    }
+
+    // Tuvalet Temizliği
+    void clean() {
+        if (stage == EGG || stage == GONE) return;
+        poop_count = 0;
+    }
+
+    // İlaç Verme (İyileştirme)
+    void heal() {
+        if (is_sick) {
+            is_sick = false;
+        }
+    }
+
+    // Oyun Oynama (Minigame Kazanıldığında Çağrılacak)
+    void playSuccess() {
+        if (stage == EGG || stage == GONE || is_sleeping || is_sick) return;
+        
+        if (happiness < 4) happiness++;
+        
+        // Egzersiz zayıflatır (Minimum kilolar evreye göre ana döngüde korunacak)
+        if (stage != BABY) {
+            weight -= 1; 
+        }
+    }
+
+    // Disiplin Etme
+    void disciplinePet(bool isJustified) {
+        if (stage == EGG || stage == GONE || is_sleeping || is_sick) return;
+        
+        if (isJustified) {
+            // Gerçekten şımarıklık yapıyorsa
+            discipline += 25;
+            if (discipline > 100) discipline = 100;
+        } else {
+            // Haksız yere kızılırsa mutsuz olur
+            if (happiness > 0) happiness--;
+        }
+    }
+
+    // Şımarıklık Kontrolü (Disiplinin haklı olup olmadığını anlama)
+    bool isDemandingUnnecessarily() {
+        // Tamamen tok, mutlu, sağlıklı ve tuvaleti yokken ilgi istiyorsa şımarıyordur.
+        return (hunger == 4 && happiness == 4 && !is_sick && poop_count == 0);
     }
 };
