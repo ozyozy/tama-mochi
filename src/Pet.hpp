@@ -26,6 +26,10 @@ public:
     bool is_sick;
     bool is_sleeping;
 
+    int age_days;        // Petin sanal gün cinsinden yaşı
+    bool light_on;       // Işık açık mı kapalı mı?
+    int adult_type;      // 1: Kötü, 2: Ortalama, 3: En İyi Adult
+
     // Kurucu Metot (Oyun Başlangıcı / Yumurta Hali)
     Pet() {
         stage = EGG;
