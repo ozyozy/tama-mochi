@@ -10,6 +10,7 @@ const int BTN_LEFT = 12;
 const int BTN_OK = 13;
 const int BTN_RIGHT = 14;
 const int BUZZER_PIN = 26;
+const int BATTERY_PIN = 35; // Pil olcum pini
 
 // Nesneleri Başlat
 Pet myPet;
@@ -32,7 +33,16 @@ void setup() {
     Serial.println("Tama-Mochi Baslatildi!");
 }
 
-void loop() {
+void loop() {    
+    int adcValue = analogRead(BATTERY_PIN);
+    // 120k + 120k gerilim bölücü kullandığımız için ADC'ye gelen voltaj gerçek voltajın yarısıdır
+    float pinVoltage = (adcValue / 4095.0) * 3.3; 
+    float batteryVoltage = pinVoltage * 2.0; 
+    
+    // Lityum-iyon için 3.2V boş (0%), 4.2V tam dolu (100%)
+    int batteryPercent = map(batteryVoltage * 100, 320, 420, 0, 100);
+    batteryPercent = constrain(batteryPercent, 0, 100); // 0-100 arasında tut
+
     timeManager.update(myPet);
 
     bool leftPressed = (digitalRead(BTN_LEFT) == LOW);
@@ -47,14 +57,14 @@ void loop() {
             display.nextMenu(); 
             sound.playClick(); // Gezinme sesi
             lastButtonPress = currentTime;
-            display.drawScreen(&myPet);
+            display.drawScreen(&myPet, batteryPercent); // GÜNCELLENDİ
         } 
         else if (leftPressed) {
             // İptal / Menüden Çıkış Tuşu olarak kullanalım
             if(display.getMenuState()) {
                 display.selectMenu(); // Menüyü kapat
                 sound.playClick();
-                display.drawScreen(&myPet);
+                display.drawScreen(&myPet, batteryPercent); // GÜNCELLENDİ
             }
             lastButtonPress = currentTime;
         }
@@ -96,13 +106,13 @@ void loop() {
             }
             
             lastButtonPress = currentTime;
-            display.drawScreen(&myPet);
+            display.drawScreen(&myPet, batteryPercent); // GÜNCELLENDİ
         }
     }
 
     static unsigned long lastDrawTime = 0;
     if (currentTime - lastDrawTime > 500) {
-        display.drawScreen(&myPet);
+        display.drawScreen(&myPet, batteryPercent); // GÜNCELLENDİ
         lastDrawTime = currentTime;
     }
 }

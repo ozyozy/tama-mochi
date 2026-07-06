@@ -60,14 +60,15 @@ public:
         if(!isMenuOpen) scaleSubPage = 0; // Menüden çıkınca sayfayı sıfırla
     }
 
-    void drawScreen(Pet* pet) {
+    void drawScreen(Pet* pet, int batteryPercent) {
         tft.fillScreen(COLOR_BG); 
         drawIcons();
+        drawBattery(batteryPercent); // Batarya ikonunu çiz
         
         if (isMenuOpen && currentMenuIndex == 0) {
-            drawScaleMenu(pet); // Ölçü Menüsü Arayüzü
+            drawScaleMenu(pet); 
         } else if (pet != nullptr) {
-            drawPetStatus(pet); // Normal Evcil Hayvan Ekranı
+            drawPetStatus(pet); 
         }
     }
 
@@ -151,5 +152,18 @@ private:
                 }
             }
         }
+    }
+
+    void drawBattery(int percent) {
+        int x = 200; // Sağ üst köşe
+        int y = 5;
+        
+        tft.drawRect(x, y, 30, 12, TFT_BLACK); // Pil gövdesi
+        tft.fillRect(x + 30, y + 3, 3, 6, TFT_BLACK); // Pil ucu
+        
+        // Doluluk oranına göre renk (Azalınca kırmızı)
+        uint16_t color = (percent > 20) ? TFT_GREEN : TFT_RED;
+        int fillWidth = map(percent, 0, 100, 0, 28);
+        tft.fillRect(x + 1, y + 1, fillWidth, 10, color);
     }
 };
